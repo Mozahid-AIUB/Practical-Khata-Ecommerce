@@ -12,6 +12,9 @@ services:
       - traefik.http.routers.khata-web.tls.certresolver=letsencrypt
       - traefik.http.services.khata-web.loadbalancer.server.port=3000
   api:
+    environment:
+      DB_HOST: practical-khata-postgres
+      REDIS_HOST: practical-khata-redis
     networks:
       - default
       - coolify
