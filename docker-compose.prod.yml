@@ -1,0 +1,28 @@
+services:
+  web:
+    networks:
+      - default
+      - coolify
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=coolify
+      - traefik.http.routers.khata-web.rule=Host(`${WEB_DOMAIN}`)
+      - traefik.http.routers.khata-web.entrypoints=https
+      - traefik.http.routers.khata-web.tls=true
+      - traefik.http.routers.khata-web.tls.certresolver=letsencrypt
+      - traefik.http.services.khata-web.loadbalancer.server.port=3000
+  api:
+    networks:
+      - default
+      - coolify
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=coolify
+      - traefik.http.routers.khata-api.rule=Host(`${API_DOMAIN}`)
+      - traefik.http.routers.khata-api.entrypoints=https
+      - traefik.http.routers.khata-api.tls=true
+      - traefik.http.routers.khata-api.tls.certresolver=letsencrypt
+      - traefik.http.services.khata-api.loadbalancer.server.port=8000
+networks:
+  coolify:
+    external: true
