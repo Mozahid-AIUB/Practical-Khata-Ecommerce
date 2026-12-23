@@ -1,0 +1,55 @@
+services:
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_API_URL: http://host.docker.internal:8000/api/v1
+    container_name: practical-khata-web
+    ports:
+      - "3001:3000"
+  postgres:
+    image: postgres:16-alpine
+    container_name: practical-khata-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: practical_khata
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d practical_khata"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+  redis:
+    image: redis:7-alpine
+    container_name: practical-khata-redis
+    restart: unless-stopped
+  api:
+    build:
+      context: ./backend
+    container_name: practical-khata-app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: practical_khata
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+    volumes:
+      - ./backend:/var/www/html
+      - vendor_data:/var/www/html/vendor
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+volumes:
+  postgres_data:
+  vendor_data:

@@ -10,30 +10,32 @@ services:
       - .:/var/www/html
       - vendor_data:/var/www/html/vendor
     environment:
-      - DB_HOST=mysql
+      - DB_CONNECTION=pgsql
+      - DB_HOST=postgres
+      - DB_PORT=5432
       - DB_DATABASE=practical_khata
-      - DB_USERNAME=root
-      - DB_PASSWORD=${MYSQL_ROOT_PASSWORD:-secret}
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=${DB_PASSWORD:-secret}
       - REDIS_HOST=redis
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
       redis:
         condition: service_started
 
-  mysql:
-    image: mysql:8.0
-    container_name: practical-khata-mysql
+  postgres:
+    image: postgres:16-alpine
+    container_name: practical-khata-postgres
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: practical_khata
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-secret}
+      POSTGRES_DB: practical_khata
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
     ports:
-      - "3306:3306"
+      - "5432:5432"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d practical_khata"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -46,5 +48,5 @@ services:
       - "6379:6379"
 
 volumes:
-  mysql_data:
+  postgres_data:
   vendor_data:
