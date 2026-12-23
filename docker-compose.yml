@@ -3,10 +3,10 @@ services:
     build:
       context: .
       args:
-        NEXT_PUBLIC_API_URL: http://host.docker.internal:8000/api/v1
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://host.docker.internal:8000/api/v1}
     container_name: practical-khata-web
     ports:
-      - "3001:3000"
+      - "${WEB_PORT:-3001}:3000"
   postgres:
     image: postgres:16-alpine
     container_name: practical-khata-postgres
@@ -33,7 +33,7 @@ services:
     container_name: practical-khata-app
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "${API_PORT:-8000}:8000"
     environment:
       DB_CONNECTION: pgsql
       DB_HOST: postgres
