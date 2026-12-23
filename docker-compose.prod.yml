@@ -11,8 +11,6 @@ services:
       - traefik.http.routers.khata-web.tls=true
       - traefik.http.routers.khata-web.tls.certresolver=letsencrypt
       - traefik.http.services.khata-web.loadbalancer.server.port=3000
-      - traefik.http.middlewares.khata-noindex.headers.customresponseheaders.X-Robots-Tag=noindex, nofollow
-      - traefik.http.routers.khata-web.middlewares=khata-noindex
   api:
     environment:
       DB_HOST: practical-khata-postgres
